@@ -4,8 +4,8 @@
 html,
 body {
 	background-color: black;
+	color: white;
 	font-family: bebas-neue-pro, sans-serif;
-	scroll-behavior: smooth;
 }
 
 /* Custom scrollbar for horizontal gallery */

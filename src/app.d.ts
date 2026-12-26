@@ -5,7 +5,10 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			photoId?: string; // photo open in the viewer
+			openedHere?: boolean; // opened from the grid, so closing goes back
+		}
 		// interface Platform {}
 	}
 }

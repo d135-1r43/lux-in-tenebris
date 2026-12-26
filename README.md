@@ -29,21 +29,11 @@ npm run dev -- --open
 
 ## Gallery Structure
 
-The gallery features:
+- One page per year (`/` is the newest year, `/2025` an older one)
+- Photos grouped by concert, in rows of uncropped photos with equal height
+- Full-screen viewer with a shareable link per photo (`/foto/[id]`)
 
-- **Minimalistic design** with black background and elegant Bebas Neue Pro typography
-- **Single column layout** with centered, max-width constrained presentation
-- **Uniform typography** using different font weights for visual hierarchy
-- **Stylistic elements** including ☩ symbols as decorative dividers
-- **Image metadata** below each photo: festival/club name, band name, and year
-- **Directus CMS**: Fetches concert photos from Directus portfolio_images collection
-
-### Components
-
-- `Gallery.svelte` - Main gallery container with responsive layout
-- `GalleryCard.svelte` - Individual image card with overlay captions
-- `gallery-data.ts` - Image data and metadata
-- `types.ts` - TypeScript interfaces for type safety
+See `CLAUDE.md` for the components and the Directus integration.
 
 ## Building
 

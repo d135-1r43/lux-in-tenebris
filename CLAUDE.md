@@ -90,17 +90,24 @@ git commit -m "👷 (docker): Simplify Dockerfile by optimizing layers"
 
 ```
 src/
-├── lib/            # Shared utilities and components
+├── lib/
 │   ├── assets/     # Static assets (favicon, images)
-│   ├── components/ # Svelte components
-│   │   ├── Gallery.svelte      # Main gallery container
-│   │   └── GalleryCard.svelte  # Individual image card
-│   ├── gallery-data.ts  # Mock image data
-│   ├── types.ts         # TypeScript interfaces
-│   └── index.ts         # Library exports
+│   ├── components/
+│   │   ├── YearGallery.svelte  # One year: header, concerts, viewer state
+│   │   ├── SiteHeader.svelte   # Wordmark, year navigation, social links
+│   │   ├── GalleryCard.svelte  # One photo in a row
+│   │   ├── PhotoViewer.svelte  # Full-screen photo dialog
+│   │   ├── Seo.svelte          # Title, meta tags, JSON-LD
+│   │   └── Footer.svelte
+│   ├── server/gallery.ts  # Directus queries for events and their photos
+│   ├── utils/             # Image transforms, row layout, dates
+│   └── types.ts           # TypeScript interfaces
 ├── routes/         # File-based routing (SvelteKit convention)
 │   ├── +layout.svelte  # Root layout wrapping all pages
-│   ├── +page.svelte    # Index route (/)
+│   ├── +page.svelte    # / shows the newest year
+│   ├── [year]/         # /2025 shows one year
+│   ├── foto/[id]/      # Shareable page for one photo
+│   ├── impressum/
 │   └── layout.css      # Global styles
 ├── app.d.ts        # TypeScript type definitions for App namespace
 └── app.html        # HTML template shell
@@ -164,58 +171,13 @@ font-family: bebas-neue-pro, sans-serif;
 - Middle: `font-weight: 500` (normal and italic)
 - Bold: `font-weight: 600` (normal and italic)
 
-## Gallery Components
+## Gallery
 
-### Component Architecture
-
-**Gallery.svelte** - Main container component
-
-- Accepts `images` array via `$props()`
-- Single column layout (max-width 5xl, centered)
-- Generous vertical spacing between items (16-24 units)
-- Consistent presentation across all screen sizes
-
-**GalleryCard.svelte** - Individual image card
-
-- Accepts `image` object via `$props()`
-- Displays image with aspect ratio preservation
-- Caption below image with uniform font sizing:
-  - Band name (font-weight 200/light, 2xl-3xl, white)
-  - Festival/club name (font-weight 100/thin, 2xl-3xl, 40% opacity)
-  - Year (font-weight 100/thin, 2xl-3xl, 50% opacity)
-  - ✛ symbols as stylistic accents (30% and 20% opacity)
-- Subtle hover effect (scale 105%)
-
-### Data Structure
-
-**types.ts** - `GalleryImage` interface
-
-```typescript
-{
-	id: string;
-	url: string;
-	width: number;
-	height: number;
-	festival: string;
-	band: string;
-	year: number;
-	aspectRatio: number;
-}
-```
-
-**gallery-data.ts** - Mock data (deprecated)
-
-- Legacy file with placecats.com mock data
-- Replaced by Directus CMS integration
-- Images now fetched server-side from Directus
-
-### Layout Behavior
-
-- Black background (`bg-black`) throughout
-- Single column, centered layout with max-width constraint
-- Uniform typography using different font weights for hierarchy
-- ☩ symbols as decorative dividers
-- Smooth scroll behavior and hover effects
+- **One page per year**, no infinite scroll. Page size stays bounded as the archive grows.
+- **Concerts**: each Directus event is one section with its photos.
+- **Rows** (`utils/justify-rows.ts`): each row fills the width with uncropped photos of equal height. Rows are chosen so that no photo is stranded at the end. Phones (≤ 640px) use a flex-wrap fallback in `GalleryCard`.
+- **Viewer**: opens with shallow routing (`pushState` to `/foto/[id]`), so Back closes it and the URL can be shared. Opening that URL directly renders the year page with the viewer open.
+- Pointing at a photo dims the others in the same concert.
 
 ## Directus CMS Integration
 
@@ -224,48 +186,44 @@ font-family: bebas-neue-pro, sans-serif;
 The gallery fetches concert photos from a Directus headless CMS instance.
 
 **Base URL**: `https://directus.herhoffer.net`
-**Collection**: `portfolio_images`
-**Folder**: Lux in Tenebris (`45c69124-0ec6-4031-81a6-e0e78a2a33ad`)
+**Collections**: `portfolio_events` (1) → `portfolio_images` (n)
+
+The `event` collection is unrelated: it holds tour dates for band websites.
 
 ### Data Loading
 
-**File**: `src/routes/+page.server.ts`
+**File**: `src/lib/server/gallery.ts`, called from the `+page.server.ts` files
 
-Server-side data loading using SvelteKit's load function:
-
-- Fetches from publicly accessible Directus REST API
-- Filters images by Lux in Tenebris folder UUID
-- Sorts by date (descending)
-- Transforms Directus schema to GalleryImage interface
-- Returns up to 100 images
+- Fetches from the publicly accessible Directus REST API
+- Loads the events of one year (by `start_date`) with their photos
+- A photo appears if it is linked to an event. Its file folder does not matter.
+- Events without photos stay hidden
 
 ### Directus Schema
 
 ```typescript
+// portfolio_events
 {
-  id: string;              // UUID
-  image: {
-    filename_download: string;
-    width?: number;
-    height?: number;
-  };
-  band_name: string;       // Band name (e.g., "Lux in Tenebris")
-  location: string | null; // Festival/venue name
-  date: string;            // ISO date (YYYY-MM-DD)
-  caption: string | null;  // Optional caption
+	id: string; // UUID
+	name: string; // Heading, e.g. "Blast of Eternity 2026"
+	venue: string | null; // e.g. "Maschinenfabrik Heilbronn"
+	start_date: string; // ISO date, decides the year page
+	end_date: string | null; // null for a single day
+	photos: portfolio_images[]; // o2m
+}
+
+// portfolio_images
+{
+	id: string; // UUID
+	event: string; // m2o to portfolio_events
+	photo: string; // m2o to directus_files
+	band_name: string;
+	date: string | null; // Day of the concert, falls back to the event's start_date
+	caption: string | null; // Not shown
 }
 ```
 
-### Data Transformation
-
-Directus items are transformed to GalleryImage format:
-
-- `image.filename_download` → full asset URL
-- `location` → `festival` (defaults to "CVJM" if null)
-- `band_name` → `band`
-- `date` → `year` (extracted from date string)
-
-**Note**: The Directus API is publicly accessible and does not require authentication.
+**Note**: The public policy in Directus needs read access to `portfolio_events`, `portfolio_images` and `directus_files`.
 
 ## Build Output
 

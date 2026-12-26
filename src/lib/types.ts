@@ -5,8 +5,17 @@ export interface GalleryImage {
 	height: number;
 	festival: string;
 	band: string;
+	date: string; // ISO date (YYYY-MM-DD)
 	year: number;
 	aspectRatio: number;
+}
+
+export interface Concert {
+	event: string;
+	venue: string;
+	from: string; // ISO date of the first day
+	to: string; // ISO date of the last day
+	images: GalleryImage[];
 }
 
 export interface ImageTransformConfig {
@@ -18,23 +27,17 @@ export interface ImageTransformConfig {
 }
 
 // Directus API types
-export interface DirectusPortfolioItem {
+export interface DirectusEvent {
+	name: string;
+	venue: string | null;
+	start_date: string;
+	end_date: string | null; // null for a single day
+	photos: DirectusPhoto[];
+}
+
+export interface DirectusPhoto {
 	id: string;
-	photo: string; // UUID of the photo file
 	band_name: string;
-	location: string | null;
-	date: string;
-	caption: string | null;
-}
-
-export interface DirectusFile {
-	id: string;
-	filename_download: string;
-	width: number;
-	height: number;
-	folder: string;
-}
-
-export interface DirectusResponse {
-	data: DirectusPortfolioItem[];
+	date: string | null;
+	photo: { id: string; width: number | null; height: number | null };
 }

@@ -84,21 +84,3 @@ export function generateSrcset(
 
 	return srcsetEntries.join(', ');
 }
-
-/**
- * Generates the sizes attribute for responsive images
- * Based on Tailwind container constraints and responsive padding
- *
- * @returns sizes string suitable for <img sizes="...">
- *
- * Container constraints:
- * - Mobile (≤768px): 100vw - 48px padding (24px each side)
- * - Desktop (>768px): 100vw - 128px padding (64px each side), max 1024px (5xl)
- *
- * @example
- * generateSizes()
- * // Returns: '(max-width: 768px) calc(100vw - 48px), min(calc(100vw - 128px), 1024px)'
- */
-export function generateSizes(): string {
-	return '(max-width: 768px) calc(100vw - 48px), min(calc(100vw - 128px), 1024px)';
-}
