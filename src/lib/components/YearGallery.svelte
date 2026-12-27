@@ -93,7 +93,7 @@
 	}
 
 	h2 {
-		font-size: clamp(2.25rem, 4.5vw, 4rem);
+		font-size: var(--text-heading);
 		font-weight: 200;
 		line-height: 1;
 		letter-spacing: 0.04em;
@@ -102,7 +102,7 @@
 
 	section p {
 		margin-top: 0.375rem;
-		font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+		font-size: var(--text-body);
 		font-weight: 200;
 		letter-spacing: 0.06em;
 		color: rgb(255 255 255 / 0.65);
@@ -131,14 +131,14 @@
 
 	.older span {
 		display: block;
-		font-size: 1.75rem;
+		font-size: var(--text-heading);
 		color: rgb(255 255 255 / 0.3);
 	}
 
 	.older a {
 		display: inline-block;
 		padding: 0.75rem 1rem;
-		font-size: clamp(1.75rem, 3vw, 2.5rem);
+		font-size: var(--text-heading);
 		letter-spacing: 0.06em;
 		color: rgb(255 255 255 / 0.8);
 	}

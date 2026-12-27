@@ -203,13 +203,13 @@
 	}
 
 	.band {
-		font-size: 1.75rem;
+		font-size: var(--text-heading);
 		font-weight: 200;
 		letter-spacing: 0.06em;
 	}
 
 	.meta {
-		font-size: 1.125rem;
+		font-size: var(--text-body);
 		font-weight: 200;
 		letter-spacing: 0.05em;
 		color: rgb(255 255 255 / 0.65);

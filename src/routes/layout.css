@@ -1,6 +1,13 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 
+/* The only three font sizes on the site */
+@theme static {
+	--text-title: clamp(1.75rem, 3vw, 2.75rem);
+	--text-heading: clamp(1.5rem, 2.25vw, 2rem);
+	--text-body: 1.125rem;
+}
+
 html,
 body {
 	background-color: black;

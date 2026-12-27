@@ -100,7 +100,7 @@
 	.band {
 		display: block;
 		padding-top: 0.5rem;
-		font-size: 1.25rem;
+		font-size: var(--text-body);
 		font-weight: 200;
 		line-height: 1.2;
 		letter-spacing: 0.06em;

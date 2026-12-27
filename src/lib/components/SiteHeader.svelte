@@ -66,7 +66,7 @@
 	}
 
 	h1 {
-		font-size: clamp(1.75rem, 3vw, 2.75rem);
+		font-size: var(--text-title);
 		font-weight: 100;
 		line-height: 1;
 		letter-spacing: 0.25em;
@@ -82,7 +82,7 @@
 
 	p {
 		margin-top: 0.5rem;
-		font-size: 1.125rem;
+		font-size: var(--text-body);
 		font-weight: 200;
 		letter-spacing: 0.08em;
 		color: rgb(255 255 255 / 0.65);
@@ -99,7 +99,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0 1.25rem;
-		font-size: clamp(1.75rem, 3vw, 2.75rem);
+		font-size: var(--text-heading);
 		font-weight: 100;
 		line-height: 1;
 		letter-spacing: 0.04em;

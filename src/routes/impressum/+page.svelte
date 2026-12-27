@@ -10,17 +10,17 @@
 <div class="min-h-screen w-full bg-black px-6 py-12 md:px-16 md:py-20">
 	<div class="mx-auto max-w-3xl">
 		<h1
-			class="mb-12 text-center font-['bebas-neue-pro'] text-4xl font-thin tracking-[0.35em] text-white md:mb-16 md:text-5xl"
+			class="mb-12 text-center font-['bebas-neue-pro'] text-title font-thin tracking-[0.35em] text-white md:mb-16"
 		>
 			Impressum
 		</h1>
 
 		<div class="space-y-8 font-['bebas-neue-pro'] text-white/80">
 			<section>
-				<h2 class="mb-3 text-xl font-light tracking-[0.15em] text-white md:text-2xl">
+				<h2 class="mb-3 text-heading font-light tracking-[0.15em] text-white">
 					Angaben gemäß § 5 TMG
 				</h2>
-				<p class="text-lg font-thin tracking-wide">
+				<p class="text-body font-thin tracking-wide">
 					CVJM Jugendkultur & Musik e.V.<br />
 					Markus Herhoffer<br />
 					Herdstr. 16<br />
@@ -29,15 +29,15 @@
 			</section>
 
 			<section>
-				<h2 class="mb-3 text-xl font-light tracking-[0.15em] text-white md:text-2xl">Kontakt</h2>
-				<p class="text-lg font-thin tracking-wide">E-Mail: info@blastofeternity.de</p>
+				<h2 class="mb-3 text-heading font-light tracking-[0.15em] text-white">Kontakt</h2>
+				<p class="text-body font-thin tracking-wide">E-Mail: info@blastofeternity.de</p>
 			</section>
 
 			<section>
-				<h2 class="mb-3 text-xl font-light tracking-[0.15em] text-white md:text-2xl">
+				<h2 class="mb-3 text-heading font-light tracking-[0.15em] text-white">
 					Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV
 				</h2>
-				<p class="text-lg font-thin tracking-wide">
+				<p class="text-body font-thin tracking-wide">
 					Markus Herhoffer<br />
 					Scheyerer Str. 50<br />
 					85276 Pfaffenhofen
@@ -45,10 +45,10 @@
 			</section>
 
 			<section>
-				<h2 class="mb-3 text-xl font-light tracking-[0.15em] text-white md:text-2xl">
+				<h2 class="mb-3 text-heading font-light tracking-[0.15em] text-white">
 					Haftungsausschluss
 				</h2>
-				<div class="space-y-4 text-base font-thin tracking-wide">
+				<div class="space-y-4 text-body font-thin tracking-wide">
 					<div>
 						<h3 class="mb-2 font-light text-white">Haftung für Inhalte</h3>
 						<p class="text-white/70">
