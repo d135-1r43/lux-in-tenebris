@@ -74,27 +74,20 @@ The Docker image is automatically built and pushed to GitHub Container Registry 
 Pull the latest image:
 
 ```bash
-docker pull ghcr.io/markusherhoffer/lux-in-tenebris:latest
+docker pull ghcr.io/d135-1r43/lux-in-tenebris:latest
 ```
 
 Run from GHCR:
 
 ```bash
-docker run -p 3000:3000 ghcr.io/markusherhoffer/lux-in-tenebris:latest
+docker run -p 3000:3000 ghcr.io/d135-1r43/lux-in-tenebris:latest
 ```
 
-### Portainer Deployment
+### Production Deployment (Coolify)
 
-Deploy to production using Docker Compose:
+The site runs in Coolify as the service `lux-in-tenebris` in the project `nuusroom`. Its compose file is stored in Coolify, not in this repository, and pins the image to a fixed version. A push alone does not deploy.
 
-```bash
-cd portainer
-docker-compose up -d
-```
-
-The `portainer/docker-compose.yml` configuration:
-
-- Uses versioned tag (e.g., `v1.0.0`)
-- Connects to `nginx-proxy-manager` external network
-- Exposes port 3000
-- Auto-restart enabled
+1. Bump `version` in `package.json`, commit, and push the commit with a matching tag (e.g. `v1.2.3`).
+2. Wait until GitHub Actions has pushed `ghcr.io/d135-1r43/lux-in-tenebris:1.2.3`.
+3. In Coolify, set that image tag in the service's compose file and restart the service.
+4. Check https://lux-in-tenebris.de. The site is unavailable for a few seconds during the restart.

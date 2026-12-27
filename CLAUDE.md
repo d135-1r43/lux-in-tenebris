@@ -281,30 +281,19 @@ docker build -t lux-in-tenebris .
 docker run -p 3000:3000 lux-in-tenebris
 
 # Pull from GHCR
-docker pull ghcr.io/markusherhoffer/lux-in-tenebris:latest
+docker pull ghcr.io/d135-1r43/lux-in-tenebris:latest
 
 # Run from GHCR
-docker run -p 3000:3000 ghcr.io/markusherhoffer/lux-in-tenebris:latest
+docker run -p 3000:3000 ghcr.io/d135-1r43/lux-in-tenebris:latest
 ```
 
-**Production deployment with Portainer:**
+### Production Deployment (Coolify)
 
-```bash
-# Deploy using docker-compose
-cd portainer
-docker-compose up -d
+The site runs in Coolify as the service `lux-in-tenebris` in the project `nuusroom`. Its compose file is stored in Coolify, not in this repository, and pins the image to a fixed version. A push alone does not deploy.
 
-# View logs
-docker-compose logs -f
+1. Bump `version` in `package.json`, commit, and push the commit with a matching tag (e.g. `v1.2.3`).
+2. Wait until GitHub Actions has pushed `ghcr.io/d135-1r43/lux-in-tenebris:1.2.3`.
+3. In Coolify, set that image tag in the service's compose file and restart the service.
+4. Check https://lux-in-tenebris.de. The site is unavailable for a few seconds during the restart.
 
-# Stop and remove
-docker-compose down
-```
-
-**Deployment configuration**: `portainer/docker-compose.yml`
-
-- Uses versioned tag (e.g., `v1.0.0`)
-- Connects to `nginx-proxy-manager` external network for reverse proxy
-- Exposes port 3000
-- Auto-restart enabled
-- Watchtower-compatible for automatic updates
+With the `coolify` MCP server: `get_service`, then `manage_service` (`update`, `docker_compose_raw` as base64), then `control` (`restart`).
