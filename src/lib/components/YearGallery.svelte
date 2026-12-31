@@ -7,6 +7,7 @@
 	import type { Concert, GalleryImage } from '#lib/types.ts';
 	import { formatDateRange } from '#lib/utils/format-date.ts';
 	import { justifyRows } from '#lib/utils/justify-rows.ts';
+	import { slugify } from '#lib/utils/slugify.ts';
 	import { hasPreview, pickPreview } from '#lib/utils/pick-preview.ts';
 	import GalleryCard from './GalleryCard.svelte';
 	import PhotoViewer from './PhotoViewer.svelte';
@@ -42,12 +43,17 @@
 	}
 
 	// Large concerts start as a preview, so the next concert is never far away
-	const expanded = new SvelteSet<string>();
+	// The address lists the expanded ones, so they survive a reload and can be shared.
+	const EXPANDED_PARAM = 'alle';
+	const expanded = new SvelteSet(page.url.searchParams.getAll(EXPANDED_PARAM));
 	const concertId = (concert: Concert) => concert.images[0].id;
 
 	async function toggle(concert: Concert) {
 		const id = concertId(concert);
-		if (!expanded.delete(id)) expanded.add(id);
+		const slug = slugify(concert.event);
+		if (!expanded.delete(slug)) expanded.add(slug);
+		const query = [...expanded].map((value) => `${EXPANDED_PARAM}=${value}`).join('&');
+		replaceState(yearUrl(year) + (query && `?${query}`), page.state);
 		await tick();
 		// The photos above the button changed, so start again at the top of the concert
 		const heading = document.getElementById(`concert-${id}`);
@@ -84,7 +90,7 @@
 
 	{#each concerts as concert, c (concertId(concert))}
 		{const large = $derived(hasPreview(concert.images))}
-		{const isExpanded = $derived(expanded.has(concertId(concert)))}
+		{const isExpanded = $derived(expanded.has(slugify(concert.event)))}
 		<section>
 			<header>
 				<h2 id="concert-{concertId(concert)}" tabindex="-1">{concert.event}</h2>
