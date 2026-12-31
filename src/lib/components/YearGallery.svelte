@@ -7,7 +7,7 @@
 	import type { Concert, GalleryImage } from '#lib/types.ts';
 	import { formatDateRange } from '#lib/utils/format-date.ts';
 	import { justifyRows } from '#lib/utils/justify-rows.ts';
-	import { PREVIEW_ABOVE, pickPreview } from '#lib/utils/pick-preview.ts';
+	import { hasPreview, pickPreview } from '#lib/utils/pick-preview.ts';
 	import GalleryCard from './GalleryCard.svelte';
 	import PhotoViewer from './PhotoViewer.svelte';
 	import SiteHeader from './SiteHeader.svelte';
@@ -83,7 +83,7 @@
 	<SiteHeader {years} {year} {yearUrl} />
 
 	{#each concerts as concert, c (concertId(concert))}
-		{const large = $derived(concert.images.length > PREVIEW_ABOVE)}
+		{const large = $derived(hasPreview(concert.images))}
 		{const isExpanded = $derived(expanded.has(concertId(concert)))}
 		<section>
 			<header>

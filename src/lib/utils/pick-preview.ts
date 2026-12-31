@@ -1,8 +1,15 @@
-/** Concerts with more photos than this start as a preview */
-export const PREVIEW_ABOVE = 12;
+const MIN_PREVIEW = 6;
 
-/** Photos in a preview. The gap to PREVIEW_ABOVE avoids a button that reveals only a few. */
-export const PREVIEW_COUNT = 6;
+/** Places in a concert's preview: at least one for every band */
+export const previewCount = (items: { band: string }[]): number =>
+	Math.max(MIN_PREVIEW, new Set(items.map((item) => item.band)).size);
+
+/**
+ * Whether a concert starts as a preview. The preview has to hide at least half
+ * of the photos, so that there is no button that reveals only a few.
+ */
+export const hasPreview = (items: { band: string }[]): boolean =>
+	items.length > 2 * previewCount(items);
 
 /** The item at each of `count` evenly spaced positions, starting with the first */
 const spread = <T>(items: T[], count: number): T[] =>
@@ -18,7 +25,7 @@ const spread = <T>(items: T[], count: number): T[] =>
  */
 export function pickPreview<T extends { band: string; highlight: boolean }>(
 	items: T[],
-	count = PREVIEW_COUNT
+	count = previewCount(items)
 ): T[] {
 	if (items.length <= count) return items;
 

@@ -2,7 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { isLoggedIn, login, logout } from '#lib/server/directus-session.ts';
 import { fetchConcerts, fetchYears } from '#lib/server/gallery.ts';
-import { PREVIEW_ABOVE } from '#lib/utils/pick-preview.ts';
+import { hasPreview } from '#lib/utils/pick-preview.ts';
 
 export const load: PageServerLoad = async ({ cookies, fetch, setHeaders }) => {
 	setHeaders({ 'cache-control': 'private, no-store' });
@@ -12,7 +12,7 @@ export const load: PageServerLoad = async ({ cookies, fetch, setHeaders }) => {
 		const years = await fetchYears(fetch);
 		const concerts = await Promise.all(years.map((year) => fetchConcerts(fetch, year)));
 		// Smaller concerts show all their photos, so there is nothing to choose
-		return { concerts: concerts.flat().filter(({ images }) => images.length > PREVIEW_ABOVE) };
+		return { concerts: concerts.flat().filter(({ images }) => hasPreview(images)) };
 	} catch (err) {
 		console.error('Error loading the highlights page:', err);
 		error(500, 'Die Fotos konnten nicht geladen werden');

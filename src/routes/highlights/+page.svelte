@@ -5,7 +5,7 @@
 	import type { Concert, GalleryImage } from '#lib/types.ts';
 	import { formatDateRange } from '#lib/utils/format-date.ts';
 	import { buildTransformUrl, DIRECTUS_BASE_URL } from '#lib/utils/index.ts';
-	import { PREVIEW_COUNT, pickPreview } from '#lib/utils/pick-preview.ts';
+	import { pickPreview, previewCount } from '#lib/utils/pick-preview.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -88,18 +88,18 @@
 		{#each data.concerts as concert, c (concert.images[0].id)}
 			{const images = $derived(current(concert))}
 			{const count = $derived(images.filter((image) => image.highlight).length)}
+			{const places = $derived(previewCount(images))}
 			{const preview = $derived(new Set(pickPreview(images).map((image) => image.id)))}
 			<details open={c === 0}>
 				<summary>
 					<h2>{concert.event}</h2>
 					<span>
-						{formatDateRange(concert.from, concert.to)}, {count} von {PREVIEW_COUNT} Plätzen gewählt
+						{formatDateRange(concert.from, concert.to)}, {count} von {places} Plätzen gewählt
 					</span>
 				</summary>
-				{#if count > PREVIEW_COUNT}
+				{#if count > places}
 					<p class="hint">
-						Nur {PREVIEW_COUNT} Fotos passen in die Vorschau. Highlights mit „Kein Platz“ erscheinen dort
-						nicht.
+						Nur {places} Fotos passen in die Vorschau. Highlights mit „Kein Platz“ erscheinen dort nicht.
 					</p>
 				{/if}
 				<ul>
