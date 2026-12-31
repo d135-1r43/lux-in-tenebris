@@ -15,6 +15,10 @@
 	const saving = new SvelteSet<string>();
 	let message = $state('');
 
+	// Which concerts were opened or closed here. Without this, every change on
+	// the page would put them back to their initial state.
+	const opened = new SvelteMap<string, boolean>();
+
 	const current = (concert: Concert) =>
 		concert.images.map((image) => ({
 			...image,
@@ -90,7 +94,10 @@
 			{const count = $derived(images.filter((image) => image.highlight).length)}
 			{const places = $derived(previewCount(images))}
 			{const preview = $derived(new Set(pickPreview(images).map((image) => image.id)))}
-			<details open={c === 0}>
+			<details
+				open={opened.get(concert.images[0].id) ?? c === 0}
+				ontoggle={(event) => opened.set(concert.images[0].id, event.currentTarget.open)}
+			>
 				<summary>
 					<h2>{concert.event}</h2>
 					<span>
