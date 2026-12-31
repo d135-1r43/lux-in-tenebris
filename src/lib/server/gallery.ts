@@ -40,7 +40,7 @@ export async function fetchConcerts(fetchFn: typeof fetch, year: number): Promis
 		{ 'year(start_date)': { _eq: year } },
 		{
 			fields:
-				'name,venue,start_date,end_date,photos.id,photos.band_name,photos.date,photos.photo.id,photos.photo.width,photos.photo.height',
+				'name,venue,start_date,end_date,photos.id,photos.band_name,photos.date,photos.highlight,photos.photo.id,photos.photo.width,photos.photo.height',
 			sort: '-start_date,id',
 			// Without _limit Directus returns at most 100 photos per event
 			deep: JSON.stringify({
@@ -79,7 +79,8 @@ function toConcert(event: DirectusEvent): Concert {
 			band: item.band_name,
 			date: item.date ?? event.start_date,
 			year: yearOf(event.start_date),
-			aspectRatio: width / height
+			aspectRatio: width / height,
+			highlight: item.highlight
 		};
 	});
 

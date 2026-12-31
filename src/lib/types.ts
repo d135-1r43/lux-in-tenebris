@@ -8,6 +8,7 @@ export interface GalleryImage {
 	date: string; // ISO date (YYYY-MM-DD)
 	year: number;
 	aspectRatio: number;
+	highlight: boolean; // preferred in the preview of a large concert
 }
 
 export interface Concert {
@@ -39,5 +40,6 @@ export interface DirectusPhoto {
 	id: string;
 	band_name: string;
 	date: string | null;
+	highlight: boolean;
 	photo: { id: string; width: number | null; height: number | null };
 }

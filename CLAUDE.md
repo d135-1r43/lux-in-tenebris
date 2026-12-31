@@ -107,6 +107,7 @@ src/
 │   ├── +page.svelte    # / shows the newest year
 │   ├── [year]/         # /2025 shows one year
 │   ├── foto/[id]/      # Shareable page for one photo
+│   ├── highlights/     # Login and page to choose the highlights
 │   ├── impressum/
 │   └── layout.css      # Global styles
 ├── app.d.ts        # TypeScript type definitions for App namespace
@@ -176,6 +177,8 @@ font-family: bebas-neue-pro, sans-serif;
 - **One page per year**, no infinite scroll. Page size stays bounded as the archive grows.
 - **Concerts**: each Directus event is one section with its photos.
 - **Rows** (`utils/justify-rows.ts`): each row fills the width with uncropped photos of equal height. Rows are chosen so that no photo is stranded at the end. Phones (≤ 640px) use a flex-wrap fallback in `GalleryCard`.
+- **Preview**: concerts with more than 12 photos start with 6, shared equally between the bands (`utils/pick-preview.ts`). Photos marked as `highlight` in Directus come first. A button shows all of them. The viewer always steps through every photo of the year.
+- **Highlights page** (`/highlights`, not linked): marks the highlights. It uses the Directus login of the visitor and keeps the session token in an httpOnly cookie, so Directus decides who may change photos and the server needs no token of its own.
 - **Viewer**: opens with shallow routing (`pushState` to `/foto/[id]`), so Back closes it and the URL can be shared. Opening that URL directly renders the year page with the viewer open.
 - Pointing at a photo dims the others in the same concert, but only after the pointer itself moved. Scrolling ends the effect.
 
@@ -220,6 +223,7 @@ The `event` collection is unrelated: it holds tour dates for band websites.
 	band_name: string;
 	date: string | null; // Day of the concert, falls back to the event's start_date
 	caption: string | null; // Not shown
+	highlight: boolean; // Preferred in the preview of a large event
 }
 ```
 

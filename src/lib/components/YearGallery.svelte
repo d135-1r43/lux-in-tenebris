@@ -1,10 +1,13 @@
 <script lang="ts">
+	import { tick } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 	import { goto, pushState, replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import type { Concert, GalleryImage } from '#lib/types.ts';
 	import { formatDateRange } from '#lib/utils/format-date.ts';
 	import { justifyRows } from '#lib/utils/justify-rows.ts';
+	import { PREVIEW_ABOVE, pickPreview } from '#lib/utils/pick-preview.ts';
 	import GalleryCard from './GalleryCard.svelte';
 	import PhotoViewer from './PhotoViewer.svelte';
 	import SiteHeader from './SiteHeader.svelte';
@@ -38,6 +41,20 @@
 		else goto(yearUrl(year));
 	}
 
+	// Large concerts start as a preview, so the next concert is never far away
+	const expanded = new SvelteSet<string>();
+	const concertId = (concert: Concert) => concert.images[0].id;
+
+	async function toggle(concert: Concert) {
+		const id = concertId(concert);
+		if (!expanded.delete(id)) expanded.add(id);
+		await tick();
+		// The photos above the button changed, so start again at the top of the concert
+		const heading = document.getElementById(`concert-${id}`);
+		heading?.focus({ preventScroll: true });
+		heading?.closest('section')?.scrollIntoView();
+	}
+
 	// Scrolling moves photos under a resting pointer, which also counts as :hover.
 	// Only a pointer that moves by itself may dim the other photos.
 	const SCROLL_SETTLE_MS = 150;
@@ -65,17 +82,19 @@
 <div class={['page', { pointing }]}>
 	<SiteHeader {years} {year} {yearUrl} />
 
-	{#each concerts as concert, c (concert.images[0].id)}
+	{#each concerts as concert, c (concertId(concert))}
+		{const large = $derived(concert.images.length > PREVIEW_ABOVE)}
+		{const isExpanded = $derived(expanded.has(concertId(concert)))}
 		<section>
 			<header>
-				<h2>{concert.event}</h2>
+				<h2 id="concert-{concertId(concert)}" tabindex="-1">{concert.event}</h2>
 				<p>
 					{#if concert.venue}{concert.venue},{/if}
 					<time datetime={concert.from}>{formatDateRange(concert.from, concert.to)}</time>
 				</p>
 			</header>
 			<ul>
-				{#each justifyRows(concert.images) as row, r (row.items[0].id)}
+				{#each justifyRows(large && !isExpanded ? pickPreview(concert.images) : concert.images) as row, r (row.items[0].id)}
 					{#each row.items as image (image.id)}
 						<GalleryCard
 							{image}
@@ -87,6 +106,11 @@
 					{/each}
 				{/each}
 			</ul>
+			{#if large}
+				<button type="button" aria-expanded={isExpanded} onclick={() => toggle(concert)}>
+					{isExpanded ? 'Weniger Fotos zeigen' : `Alle ${concert.images.length} Fotos zeigen`}
+				</button>
+			{/if}
 		</section>
 	{/each}
 
@@ -109,6 +133,7 @@
 
 	section {
 		margin-top: clamp(3.5rem, 7vw, 7rem);
+		scroll-margin-top: 1.5rem;
 	}
 
 	section header {
@@ -121,6 +146,10 @@
 		line-height: 1;
 		letter-spacing: 0.04em;
 		text-wrap: balance;
+	}
+
+	h2:focus {
+		outline: none;
 	}
 
 	section p {
@@ -146,6 +175,28 @@
 			/* Passing over a photo on the way elsewhere is not pointing at it */
 			transition-delay: 200ms;
 		}
+	}
+
+	button {
+		display: block;
+		margin: 1.5rem auto 0;
+		padding: 0.75rem 1.5rem;
+		border: 1px solid rgb(255 255 255 / 0.3);
+		font-size: var(--text-body);
+		font-weight: 200;
+		letter-spacing: 0.06em;
+		color: rgb(255 255 255 / 0.8);
+		cursor: pointer;
+	}
+
+	button:hover {
+		border-color: white;
+		color: white;
+	}
+
+	button:focus-visible {
+		outline: 2px solid white;
+		outline-offset: 4px;
 	}
 
 	.older {
