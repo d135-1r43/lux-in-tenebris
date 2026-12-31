@@ -177,7 +177,7 @@ font-family: bebas-neue-pro, sans-serif;
 - **Concerts**: each Directus event is one section with its photos.
 - **Rows** (`utils/justify-rows.ts`): each row fills the width with uncropped photos of equal height. Rows are chosen so that no photo is stranded at the end. Phones (≤ 640px) use a flex-wrap fallback in `GalleryCard`.
 - **Viewer**: opens with shallow routing (`pushState` to `/foto/[id]`), so Back closes it and the URL can be shared. Opening that URL directly renders the year page with the viewer open.
-- Pointing at a photo dims the others in the same concert.
+- Pointing at a photo dims the others in the same concert, but only after the pointer itself moved. Scrolling ends the effect.
 
 ## Directus CMS Integration
 

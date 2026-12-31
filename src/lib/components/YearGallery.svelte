@@ -37,9 +37,32 @@
 		if (page.state.openedHere) history.back();
 		else goto(yearUrl(year));
 	}
+
+	// Scrolling moves photos under a resting pointer, which also counts as :hover.
+	// Only a pointer that moves by itself may dim the other photos.
+	const SCROLL_SETTLE_MS = 150;
+	let pointing = $state(false);
+	let lastScroll = -Infinity;
+	let lastX: number | undefined;
+	let lastY: number | undefined;
+
+	function onscroll() {
+		lastScroll = performance.now();
+		pointing = false;
+	}
+
+	function onpointermove({ screenX, screenY }: PointerEvent) {
+		// Browsers also send this event after scrolling, with an unchanged position
+		const moved = lastX !== undefined && (screenX !== lastX || screenY !== lastY);
+		lastX = screenX;
+		lastY = screenY;
+		if (moved && performance.now() - lastScroll > SCROLL_SETTLE_MS) pointing = true;
+	}
 </script>
 
-<div class="page">
+<svelte:window {onscroll} {onpointermove} />
+
+<div class={['page', { pointing }]}>
 	<SiteHeader {years} {year} {yearUrl} />
 
 	{#each concerts as concert, c (concert.images[0].id)}
@@ -118,8 +141,10 @@
 
 	/* Light in darkness: the photo you point at stays lit, the rest dims */
 	@media (hover: hover) {
-		ul:has(:global(a:hover)) :global(.card:not(:hover)) {
+		.pointing ul:has(:global(a:hover)) :global(.card:not(:hover)) {
 			opacity: 0.4;
+			/* Passing over a photo on the way elsewhere is not pointing at it */
+			transition-delay: 200ms;
 		}
 	}
 
